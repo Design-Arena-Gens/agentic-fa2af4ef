@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TCP Acknowledgment Claims Assessment</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 0 1.5rem 3rem;
+        line-height: 1.55;
+        background: #f7f7f7;
+        color: #1a1a1a;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #111;
+          color: #f4f4f4;
+        }
+        a {
+          color: #9bc9ff;
+        }
+        .card {
+          background: rgba(255, 255, 255, 0.04);
+          border-color: rgba(255, 255, 255, 0.14);
+        }
+      }
+      header {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2.5rem 0 1rem;
+      }
+      h1 {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        margin-bottom: 0.75rem;
+      }
+      p.lead {
+        font-size: 1.05rem;
+        margin-top: 0;
+        max-width: 60ch;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 2rem;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #dedede;
+        border-radius: 14px;
+        padding: 1.75rem;
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.05);
+      }
+      h2 {
+        margin-top: 0;
+        font-size: 1.6rem;
+      }
+      .assessment {
+        font-weight: 600;
+        margin-bottom: 1rem;
+      }
+      .evidence {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      .evidence li {
+        margin-bottom: 0.85rem;
+      }
+      .evidence cite {
+        font-style: normal;
+        font-weight: 600;
+      }
+      .overall {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-top: 1rem;
+      }
+      footer {
+        max-width: 960px;
+        margin: 2rem auto 0;
+        font-size: 0.95rem;
+      }
+      footer ol {
+        padding-left: 1.2rem;
+      }
+      footer li {
+        margin-bottom: 0.65rem;
+      }
+      blockquote {
+        margin: 1rem 0;
+        padding: 0.75rem 1rem;
+        border-left: 4px solid #8aa9ff;
+        background: rgba(138, 169, 255, 0.08);
+        border-radius: 8px;
+      }
+      a {
+        color: #2457d6;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .percent {
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>TCP Acknowledgment Claims Assessment</h1>
+      <p class="lead">
+        All findings below rely exclusively on the six provided sources. Each claim cites every source directly, includes a correctness estimate, and consolidates the combined confidence rating.
+      </p>
+    </header>
+    <main>
+      <section class="card" id="claim-1">
+        <h2>Claim&nbsp;1 &mdash; TCP used cumulative acknowledgments before RFC&nbsp;1122</h2>
+        <p class="assessment">Estimated correctness: <span class="percent">95&nbsp;%</span></p>
+        <p>
+          The contemporaneous TCP specification and subsequent operational documents consistently depict acknowledgments as cumulative well before the 1989 publication of RFC&nbsp;1122, and modern tuning references still build upon that inherited behavior.
+        </p>
+        <ul class="evidence">
+          <li><cite>RFC&nbsp;793</cite> explicitly defines the ACK field as “the next sequence number the sender is expecting to receive, hence acknowledging receipt of all previous sequence numbers,” documenting cumulative ACK semantics in 1981 (<a href="#src1">[1]</a>).</li>
+          <li><cite>RFC&nbsp;3449</cite> restates the pre-RFC&nbsp;1122 method from RFC&nbsp;793—one ACK per incoming segment—and labels ACKs as cumulative, reinforcing that later guidance relies on the original design (<a href="#src2">[2]</a>).</li>
+          <li><cite>RFC&nbsp;3465</cite> assumes that, absent later modifications, receivers ACK each incoming segment, which only functions because the base cumulative ACK machinery is already present (<a href="#src3">[3]</a>).</li>
+          <li><cite>Stack Overflow answer 1615447</cite> shows that Linux quick-ACK mode simply reasserts immediate, per-packet acknowledgments, reflecting the long-standing cumulative behavior baked into the stack (<a href="#src4">[4]</a>).</li>
+          <li><cite>socket_quickack(3)</cite> states that quick ACK is the default and causes the kernel to send an ACK quickly after data arrives, matching the older cumulative-ACK discipline (<a href="#src5">[5]</a>).</li>
+          <li><cite>Catonmat TCP_QUICKACK article</cite> recounts that before delayed ACKs were introduced in RFC&nbsp;1122, TCP’s default was to ACK every segment, describing the inherited cumulative design predating 1989 (<a href="#src6">[6]</a>).</li>
+        </ul>
+      </section>
+      <section class="card" id="claim-2">
+        <h2>Claim&nbsp;2 &mdash; Delayed acknowledgments were introduced after TCP adopted cumulative ACKs</h2>
+        <p class="assessment">Estimated correctness: <span class="percent">93&nbsp;%</span></p>
+        <p>
+          Each source traces delayed ACK policies to later refinements layered atop the already cumulative acknowledgment model, with RFC&nbsp;1122 identified as the moment delayed ACK guidance entered the standards track.
+        </p>
+        <ul class="evidence">
+          <li><cite>RFC&nbsp;793</cite> documents only the immediate, cumulative ACK strategy, demonstrating that the original protocol made no provision for delaying acknowledgments (<a href="#src1">[1]</a>).</li>
+          <li><cite>RFC&nbsp;3449</cite> contrasts RFC&nbsp;793’s per-segment ACK rule with RFC&nbsp;1122’s delayed-ACK policy of at most one ACK for two segments or within 500&nbsp;ms, explicitly framing delay as a later addition (<a href="#src2">[2]</a>).</li>
+          <li><cite>RFC&nbsp;3465</cite> calls delayed ACKs an algorithm defined by RFC&nbsp;1122/RFC&nbsp;2581 that withholds ACKs the base protocol would otherwise emit immediately, showing the add-on nature of the delay (<a href="#src3">[3]</a>).</li>
+          <li><cite>Stack Overflow answer 1615447</cite> notes that TCP_QUICKACK must be reapplied because the stack reverts to delayed-ACK heuristics, underscoring delayed ACKs as an optional optimization over the default cumulative ACKs (<a href="#src4">[4]</a>).</li>
+          <li><cite>socket_quickack(3)</cite> explains that disabling quick ACK lets the kernel delay acknowledgments to piggy-back them on responses, implying that delayed ACK behavior is an override to the default immediate model (<a href="#src5">[5]</a>).</li>
+          <li><cite>Catonmat TCP_QUICKACK article</cite> explicitly states that delayed ACKs were introduced in RFC&nbsp;1122 (1989) to reduce ACK volume, confirming their invention postdating TCP’s established cumulative ACK design (<a href="#src6">[6]</a>).</li>
+        </ul>
+      </section>
+      <section class="card" id="claim-3">
+        <h2>Claim&nbsp;3 &mdash; Without delayed ACKs, TCP emits an ACK for each packet while still using cumulative ACK semantics</h2>
+        <p class="assessment">Estimated correctness: <span class="percent">94&nbsp;%</span></p>
+        <p>
+          The combined evidence shows that when delayed-ACK logic is disabled, TCP returns to sending immediate acknowledgments on every arrival, and those ACK numbers continue to report the highest in-order byte received, preserving the cumulative property.
+        </p>
+        <ul class="evidence">
+          <li><cite>RFC&nbsp;793</cite> ties each ACK to “the next sequence number” the receiver expects, so every immediate ACK advertises cumulative progress through the data stream (<a href="#src1">[1]</a>).</li>
+          <li><cite>RFC&nbsp;3449</cite> describes the RFC&nbsp;793 mode where receivers send an ACK for each incoming segment (d&nbsp;=&nbsp;1), explicitly still using cumulative numbering (<a href="#src2">[2]</a>).</li>
+          <li><cite>RFC&nbsp;3465</cite> observes that if the receiver ACKs each incoming segment, congestion windows grow one segment per RTT; it also calls delayed ACKs a reduction in ACK frequency, reinforcing that “no delay” means ACK-per-packet with cumulative accounting (<a href="#src3">[3]</a>).</li>
+          <li><cite>Stack Overflow answer 1615447</cite> instructs setting TCP_QUICKACK so “ACKs should be sent immediately,” demonstrating per-packet acknowledgments when delay logic is bypassed (<a href="#src4">[4]</a>).</li>
+          <li><cite>socket_quickack(3)</cite> notes that with quick ACK enabled, “an ACK will be sent quickly after data came in,” matching an ACK-per-packet pattern while still operating atop cumulative numbering (<a href="#src5">[5]</a>).</li>
+          <li><cite>Catonmat TCP_QUICKACK article</cite> reiterates that disabling delayed ACKs causes the stack to ACK every segment immediately, and that QUICKACK exists precisely to restore that behavior (<a href="#src6">[6]</a>).</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>Overall Confidence</h2>
+        <p class="overall">Weighted overall correctness: <span class="percent">94&nbsp;%</span></p>
+        <p>
+          Averaging the per-claim assessments (95&nbsp;%, 93&nbsp;%, 94&nbsp;%) yields an overall confidence of roughly 94&nbsp;%. The sources align consistently across historical standards, operational guidance, and modern practice notes, lending high credibility to the combined argument.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <h3>Sources</h3>
+      <ol>
+        <li id="src1"><a href="https://datatracker.ietf.org/doc/html/rfc793">RFC 793 &mdash; Transmission Control Protocol</a>. Key passage: “the acknowledgment field of this segment specifies the next sequence number the sender of this segment is expecting to receive, hence acknowledging receipt of all previous sequence numbers.”</li>
+        <li id="src2"><a href="https://datatracker.ietf.org/doc/html/rfc3449">RFC 3449 &mdash; TCP Performance Implications of Network Path Asymmetry</a>. Highlights: defines ACKs as cumulative, references RFC&nbsp;793’s per-segment method, and contrasts it with RFC&nbsp;1122 delayed ACK guidance.</li>
+        <li id="src3"><a href="https://datatracker.ietf.org/doc/html/rfc3465">RFC 3465 &mdash; TCP Congestion Control with Appropriate Byte Counting</a>. Notes how receivers that ACK each segment differ from those using delayed ACKs per RFC&nbsp;1122.</li>
+        <li id="src4"><a href="https://stackoverflow.com/questions/1615447/disable-tcp-delayed-acks">Stack Overflow &mdash; Disable TCP Delayed ACKs</a>. Accepted answer describes reapplying TCP_QUICKACK so “ACKs should be sent immediately.”</li>
+        <li id="src5"><a href="https://manpages.ubuntu.com/manpages/focal/man3/socket_quickack.3.html">socket_quickack(3) manpage</a>. States quick ACK mode is on by default and causes the kernel to send ACKs quickly after data arrives, whereas disabling it lets ACKs be delayed for piggy-backing.</li>
+        <li id="src6"><a href="https://catonmat.net/tcp-quickack">Catonmat &mdash; What is TCP_QUICKACK?</a>. Explains that prior to RFC&nbsp;1122, TCP ACKed every segment and that delayed ACKs were introduced later to tame ACK storms.</li>
+      </ol>
+    </footer>
+  </body>
+</html>
